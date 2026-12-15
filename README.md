@@ -34,7 +34,8 @@ TEC-IPGuard-Toolkit/
 │   ├── tec-inspect.sh           # 全套排查（launchd/后台项/进程/网络/kext/TCC），输出到 reports/
 │   ├── tec-watch.sh             # 单次采样 / --loop [秒] 前台循环 / --summary [日志]
 │   ├── install-monitor.sh       # 写入并加载 ~/Library/LaunchAgents/com.tecmon.watch.plist
-│   └── uninstall-monitor.sh     # 卸载监控 LaunchAgent
+│   ├── uninstall-monitor.sh     # 卸载监控 LaunchAgent
+│   └── block-server.sh          # 方案 A：pf 封禁到服务器 IP（install/status/uninstall）
 ├── docs/
 │   ├── TEC终端管控客户端排查手册.md   # 背景、组件清单、全套命令、处置建议
 │   └── 操作说明-监控脚本.md           # 日志字段与脚本用法
@@ -46,17 +47,20 @@ TEC-IPGuard-Toolkit/
 
 ## 统一入口命令
 
-| 命令 | 说明 |
-|---|---|
-| `./tec.sh inspect` | 跑全套排查，同时保存报告到 `reports/` |
-| `./tec.sh watch` | 采样一次并写入当天日志 |
-| `./tec.sh loop [秒]` | 前台循环采样；`./tec.sh loop 5` 走独立的 `tec-watch-5s-<日期>.log`，状态文件也用独立一份 |
-| `./tec.sh summary [日志]` | 按服务器连接字节增量统计通讯间隔（min/avg/max、逐次 gap） |
-| `./tec.sh logs` | `tail -f` 当天采样日志 |
-| `./tec.sh install` | 安装/刷新 `com.tecmon.watch` LaunchAgent（每 60 秒采样，无需 sudo） |
-| `./tec.sh uninstall` | 卸载该 LaunchAgent |
-| `./tec.sh status` | 查看 LaunchAgent 是否加载 + 最近一条采样 |
-| `./tec.sh report` | 打印最新一份排查报告的路径 |
+| 命令                        | 说明                                                                                         |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| `./tec.sh inspect`        | 跑全套排查，同时保存报告到 `reports/`                                                      |
+| `./tec.sh watch`          | 采样一次并写入当天日志                                                                       |
+| `./tec.sh loop [秒]`      | 前台循环采样；`./tec.sh loop 5` 走独立的 `tec-watch-5s-<日期>.log`，状态文件也用独立一份 |
+| `./tec.sh summary [日志]` | 按服务器连接字节增量统计通讯间隔（min/avg/max、逐次 gap）                                    |
+| `./tec.sh logs`           | `tail -f` 当天采样日志                                                                     |
+| `./tec.sh install`        | 安装/刷新 `com.tecmon.watch` LaunchAgent（每 60 秒采样，无需 sudo）                        |
+| `./tec.sh uninstall`      | 卸载该 LaunchAgent                                                                           |
+| `./tec.sh status`         | 查看 LaunchAgent 是否加载 + 最近一条采样                                                     |
+| `./tec.sh report`         | 打印最新一份排查报告的路径                                                                   |
+| `./tec.sh block install`  | (sudo) 用 pf 封禁到 `10.0.24.49`/`117.48.148.119` 的出站流量并设为开机持久          |
+| `./tec.sh block status`   | 查看 pf 状态、规则与当前到服务器的连接                                                     |
+| `./tec.sh block uninstall`| 完整回滚：移除 LaunchDaemon、恢复 pf.conf、删除 anchor                                     |
 
 ## 监控原理
 
@@ -69,6 +73,15 @@ TEC-IPGuard-Toolkit/
 
 - 5 秒精度采样 26 次（10:30:27–10:32:39），11 个采样点观测到与服务器通讯，间隔 5–26s、平均 12.1s，无超过 26s 的静默；合并相邻采样后交互间隔约 11/21/26/6/10/16/16/15 秒，表现为多个模块的定时上报叠加而非单一周期。
 - 原始数据见 `logs/tec-watch-5s-20261215.log`、`logs/tec-watch-20261215.log`；排查报告见 `reports/tec-report-20261215-102756.txt`。
+
+## 防火墙封禁（方案 A，pf）
+
+脚本 `scripts/block-server.sh`（需 root，`./tec.sh block <cmd>` 会自动加 sudo）：
+
+- `install`：备份 `/etc/pf.conf` 到 `/etc/pf.conf.ipgblock.bak`；写 `/etc/pf.anchors/com.user.ipgblock`（`table <ipg_servers> persist { 10.0.24.49, 117.48.148.119 }` + `block drop out quick proto { tcp udp icmp } from any to <ipg_servers>`）；挂 anchor 到 pf.conf；语法检查；`pfctl -E` + `pfctl -f /etc/pf.conf`；`pfctl -k` 杀掉旧连接；安装 `/Library/LaunchDaemons/com.user.ipgblock.plist` 开机自动启用。
+- `status`：显示文件、pf 状态、生效规则、DNS 解析、到服务器的活动 socket。
+- `uninstall`：卸载 LaunchDaemon → 用备份恢复 pf.conf → 删除 anchor/meta → 重载 pf.conf → 若安装前 pf 是 Disabled 则重新 `pfctl -d`，否则保持 Enabled → 校验规则已清。
+- 说明：pf 只能按 IP/端口/协议匹配，**不能按进程名**，规则对全系统所有 App 生效；封禁期间客户端（含网络准入 `LNacAgent`）会连不上服务器，可能导致准入失败、断网或 IT 告警，随时可 `uninstall` 恢复。
 
 ## 注意
 

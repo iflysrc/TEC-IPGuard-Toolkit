@@ -53,9 +53,11 @@ case "$cmd" in
     ;;
   install)
     exec bash "$S/install-monitor.sh"
-    ;;
-  uninstall)
+    ;;  uninstall)
     exec bash "$S/uninstall-monitor.sh"
+    ;;
+  block)
+    exec sudo bash "$S/block-server.sh" "${1:-status}"
     ;;
   status)
     echo "== LaunchAgent =="
