@@ -37,9 +37,20 @@ pf_enabled() {
 }
 
 kill_states() {
-  local ip
+  # NOTE: "pfctl -k HOST" kills states ORIGINATING from HOST. For outbound
+  # connections we need "-k <local-ip> -k <server-ip>" (kill between the pair).
+  local ip iface src l
   for ip in $SERVER_IPS; do
-    pfctl -k "$ip" >/dev/null 2>&1 || true
+    iface=$(route -n get "$ip" 2>/dev/null | awk '/interface:/{print $2}')
+    src=""
+    [ -n "$iface" ] && src=$(ipconfig getifaddr "$iface" 2>/dev/null)
+    [ -n "$src" ] && pfctl -k "$src" -k "$ip" >/dev/null 2>&1 || true
+    # also kill using the local address of any live socket to this IP
+    for l in $(netstat -anv -p tcp 2>/dev/null | awk -v target="$ip" '
+        NR > 2 { f=$5; sub(/\.[0-9]+$/, "", f);
+                 if (f == target) { loc=$4; sub(/\.[0-9]+$/, "", loc); print loc } }' | sort -u); do
+      pfctl -k "$l" -k "$ip" >/dev/null 2>&1 || true
+    done
   done
   ok "killed existing states for: $SERVER_IPS"
 }
@@ -52,8 +63,15 @@ show_status() {
   say
   say "== pf status =="
   pfctl -s info 2>/dev/null | grep -E 'Status:' || true
-  say "== ipg rules in active ruleset =="
-  pfctl -sr 2>/dev/null | grep -iE 'ipg_servers|ipgblock' || say "(none)"
+  say "== ipg rules =="
+  say "-- main ruleset reference --"
+  pfctl -sr 2>/dev/null | grep -iE 'ipgblock|ipg_servers' || say "(none)"
+  say "-- rules inside anchor com.user.ipgblock --"
+  pfctl -a com.user.ipgblock -sr 2>/dev/null || say "(none)"
+  say "-- table ipg_servers --"
+  pfctl -a com.user.ipgblock -t ipg_servers -T show 2>/dev/null || say "(none)"
+  say "-- block counters --"
+  pfctl -a com.user.ipgblock -vsr 2>/dev/null | grep -E 'block drop|State' || say "(no counters yet)"
   say "== anchor reference in /etc/pf.conf =="
   grep -n 'ipgblock' "$PF" 2>/dev/null || say "(none)"
   say "== DNS $SERVER_HOST =="
