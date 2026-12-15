@@ -1,0 +1,338 @@
+TEC / IP-guard agent inspection
+Time  : 2026-12-15 10:27:56 +0800
+Host  : Alexr00t.local  user=alexr00t  uid=501
+macOS : 15.8.1 (arm64)
+
+========== 1. Package receipt and binaries ==========
+  package-id: com.tec.pkg.agent
+  version: 1.0
+  volume: /
+  location: usr/local/.TecAgentStaple
+  install-time: 1797297216
+  present: /usr/local/.OCular
+  present: /usr/local/OCularApp
+  absent : /usr/local/.TecAgentStaple
+  Identifier=com.tec-development.OCular
+  Timestamp=Sep 20, 2026 at 10:54:31
+  TeamIdentifier=UR4L299Z38
+
+========== 2. launchd - system domain ==========
+  		       0      0 	com.teclink.LArmMonitor
+  		   38931      - 	com.teclink.LMonitor
+  		"com.teclink.LArmMonitor" => enabled
+  		"com.teclink.LMonitor" => enabled
+--- print-disabled system ---
+  		"com.teclink.LArmMonitor" => enabled
+  		"com.teclink.LMonitor" => enabled
+--- print system/com.teclink.LMonitor (head 25) ---
+  system/com.teclink.LMonitor = {
+  	active count = 1
+  	path = /Library/LaunchDaemons/com.teclink.LMonitor.plist
+  	type = LaunchDaemon
+  	state = running
+  
+  	program = /usr/local/.OCular/OCular.app/Contents/MacOS/LMonitor
+  	default environment = {
+  		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+  	}
+  
+  	environment = {
+  		XPC_SERVICE_NAME => com.teclink.LMonitor
+  	}
+  
+  	domain = system
+  	minimum runtime = 10
+  	exit timeout = 5
+  	runs = 1
+  	pid = 38931
+  	immediate reason = speculative
+  	forks = 348
+  	execs = 1
+  	initialized = 1
+  	trampolined = 1
+--- print system/com.teclink.LArmMonitor (head 25) ---
+  system/com.teclink.LArmMonitor = {
+  	active count = 0
+  	path = /Library/LaunchDaemons/com.teclink.LArmMonitor.plist
+  	type = LaunchDaemon
+  	state = not running
+  
+  	program = /usr/local/.OCular/OCular.app/Contents/MacOS/LArmMonitor
+  	default environment = {
+  		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+  	}
+  
+  	environment = {
+  		XPC_SERVICE_NAME => com.teclink.LArmMonitor
+  	}
+  
+  	domain = system
+  	minimum runtime = 10
+  	exit timeout = 5
+  	runs = 1
+  	last exit code = 0
+  
+  	spawn type = daemon (3)
+  	jetsam priority = 40
+  	jetsam memory limit (active) = (unlimited)
+  	jetsam memory limit (inactive) = (unlimited)
+
+========== 3. launchd - user gui domain ==========
+  		"com.teclink.agentuser.peruser" => enabled
+  		"com.TEC.LSDHelper" => enabled
+  		"com.teclink.agentuser.prelogin" => enabled
+--- print-disabled gui ---
+  		"com.teclink.agentuser.peruser" => enabled
+  		"com.TEC.LSDHelper" => enabled
+  		"com.teclink.agentuser.prelogin" => enabled
+  gui/com.TEC.LSDHelper: Bad request.
+  gui/com.teclink.LSDHelper: Bad request.
+  gui/com.teclink.agentuser.peruser: Bad request.
+  gui/com.teclink.agentuser.prelogin: Bad request.
+
+========== 4. Launch plists on disk ==========
+  -rw-r--r--  1 root wheel  472 2024-03-19 14:06 com.teclink.LAgentUser.peruser.plist
+  -rw-r--r--  1 root wheel  531 2024-03-19 14:06 com.teclink.LAgentUser.prelogin.plist
+  -rw-r--r--  1 root wheel  460 2026-04-27 15:11 com.teclink.LSDHelper.plist
+  -rw-r--r--  1 root wheel  406 2021-08-12 11:48 com.teclink.LArmMonitor.plist
+  -rw-r--r--  1 root wheel  423 2020-04-16 10:29 com.teclink.LMonitor.plist
+--- /Library/LaunchDaemons/com.teclink.LArmMonitor.plist
+  {
+    "KeepAlive" => 0
+    "Label" => "com.teclink.LArmMonitor"
+    "Program" => "/usr/local/.OCular/OCular.app/Contents/MacOS/LArmMonitor"
+    "RunAtLoad" => 1
+  }
+--- /Library/LaunchDaemons/com.teclink.LMonitor.plist
+  {
+    "KeepAlive" => 1
+    "Label" => "com.teclink.LMonitor"
+    "Program" => "/usr/local/.OCular/OCular.app/Contents/MacOS/LMonitor"
+    "RunAtLoad" => 1
+  }
+--- /Library/LaunchAgents/com.teclink.LAgentUser.peruser.plist
+  {
+    "KeepAlive" => 1
+    "Label" => "com.teclink.agentuser.peruser"
+    "ProgramArguments" => [
+      0 => "/usr/local/.OCular/OCular.app/Contents/MacOS/LAgentUser"
+    ]
+    "RunAtLoad" => 1
+  }
+--- /Library/LaunchAgents/com.teclink.LAgentUser.prelogin.plist
+  {
+    "KeepAlive" => 1
+    "Label" => "com.teclink.agentuser.prelogin"
+    "LimitLoadToSessionType" => "LoginWindow"
+    "ProgramArguments" => [
+      0 => "/usr/local/.OCular/OCular.app/Contents/MacOS/LAgentUser"
+      1 => "-login"
+    ]
+    "RunAtLoad" => 1
+  }
+--- /Library/LaunchAgents/com.teclink.LSDHelper.plist
+  {
+    "KeepAlive" => 1
+    "Label" => "com.TEC.LSDHelper"
+    "LimitLoadToSessionType" => "Aqua"
+    "Program" => "/usr/local/OCularApp/LSDHelper.app/Contents/MacOS/LSDHelper"
+    "RunAtLoad" => 1
+  }
+
+========== 5. Background Task Management (Login Items and Extensions) ==========
+      Parent Identifier: Shanghai best oray information s&t co.,ltd
+  
+   #35:
+                   UUID: AB776739-CF3B-4F85-A373-9D6331061493
+                   Name: TEC Guangzhou Solutions Limited
+         Developer Name: TEC Guangzhou Solutions Limited
+                   Type: developer (0x20)
+                  Flags: [  ] (0)
+            Disposition: [disabled, allowed, visible, not notified] (0x2)
+             Identifier: TEC Guangzhou Solutions Limited
+                    URL: (null)
+             Generation: 0
+    Embedded Item Identifiers:
+      #1: 16.com.teclink.LMonitor
+  
+   #36:
+                   UUID: 824F84C1-8112-4F53-A597-0777312C6225
+                   Name: OCular
+         Developer Name: TEC Guangzhou Solutions Limited
+        Team Identifier: UR4L299Z38
+                   Type: legacy daemon (0x10010)
+                  Flags: [ legacy ] (0x1)
+            Disposition: [enabled, disallowed, visible, notified] (0x9)
+             Identifier: 16.com.teclink.LMonitor
+                    URL: file:///Library/LaunchDaemons/com.teclink.LMonitor.plist
+        Executable Path: /usr/local/.OCular/OCular.app/Contents/MacOS/LMonitor
+             Generation: 4
+      Parent Identifier: TEC Guangzhou Solutions Limited
+  
+   #37:
+                   UUID: 16B245D6-A9EE-44AA-8BA0-E10E1249B87E
+                   Name: OCular
+         Developer Name: TEC Guangzhou Solutions Limited
+        Team Identifier: UR4L299Z38
+                   Type: legacy daemon (0x10010)
+                  Flags: [ legacy ] (0x1)
+            Disposition: [enabled, disallowed, visible, notified] (0x9)
+             Identifier: 16.com.teclink.LArmMonitor
+                    URL: file:///Library/LaunchDaemons/com.teclink.LArmMonitor.plist
+        Executable Path: /usr/local/.OCular/OCular.app/Contents/MacOS/LArmMonitor
+             Generation: 4
+      Parent Identifier: TEC Guangzhou Solutions Limited
+  
+   #38:
+                   UUID: 001FC372-5824-40D4-B87B-9E4CB26C16C2
+                   Name: Wireshark
+         Developer Name: (null)
+        Team Identifier: 7Z6EMTD2C6
+                   Type: app (0x2)
+                  Flags: [  ] (0)
+            Disposition: [disabled, allowed, visible, not notified] (0x2)
+             Identifier: 2.org.wireshark.Wireshark
+                    URL: file:///Applications/Wireshark.app/
+             Generation: 3
+  --
+             Generation: 42
+  
+   #12:
+                   UUID: AB776739-CF3B-4F85-A373-9D6331061493
+                   Name: TEC Guangzhou Solutions Limited
+         Developer Name: TEC Guangzhou Solutions Limited
+                   Type: developer (0x20)
+                  Flags: [  ] (0)
+            Disposition: [disabled, allowed, visible, not notified] (0x2)
+             Identifier: TEC Guangzhou Solutions Limited
+                    URL: (null)
+             Generation: 2
+  
+   #13:
+                   UUID: 001FC372-5824-40D4-B87B-9E4CB26C16C2
+                   Name: Wireshark
+         Developer Name: (null)
+        Team Identifier: 7Z6EMTD2C6
+                   Type: app (0x2)
+                  Flags: [  ] (0)
+            Disposition: [disabled, allowed, visible, not notified] (0x2)
+             Identifier: 2.org.wireshark.Wireshark
+  --
+      Parent Identifier: Synology Drive
+  
+   #49:
+                   UUID: 89F454A9-6B0E-43CD-8E7B-B8C068690F04
+                   Name: TEC Guangzhou Solutions Limited
+         Developer Name: TEC Guangzhou Solutions Limited
+                   Type: developer (0x20)
+                  Flags: [  ] (0)
+            Disposition: [disabled, allowed, visible, notified] (0xa)
+             Identifier: TEC Guangzhou Solutions Limited
+                    URL: (null)
+             Generation: 4
+    Embedded Item Identifiers:
+      #1: 16.com.teclink.LMonitor
+  
+   #50:
+                   UUID: E591A090-56A1-465A-AB89-3C1DEEB2E2E8
+                   Name: LSDHelper
+         Developer Name: TEC Guangzhou Solutions Limited
+        Team Identifier: UR4L299Z38
+                   Type: legacy agent (0x10008)
+                  Flags: [ legacy ] (0x1)
+            Disposition: [enabled, disallowed, visible, not notified] (0x1)
+             Identifier: 8.com.TEC.LSDHelper
+                    URL: file:///Library/LaunchAgents/com.teclink.LSDHelper.plist
+        Executable Path: /usr/local/OCularApp/LSDHelper.app/Contents/MacOS/LSDHelper
+             Generation: 3
+      Parent Identifier: TEC Guangzhou Solutions Limited
+  
+   #51:
+                   UUID: B802C7E0-C098-48A0-96B2-F7EC91FBD23F
+                   Name: OCular
+         Developer Name: TEC Guangzhou Solutions Limited
+        Team Identifier: UR4L299Z38
+                   Type: legacy agent (0x10008)
+                  Flags: [ legacy ] (0x1)
+            Disposition: [enabled, disallowed, visible, notified] (0x9)
+             Identifier: 8.com.teclink.agentuser.prelogin
+                    URL: file:///Library/LaunchAgents/com.teclink.LAgentUser.prelogin.plist
+        Executable Path: /usr/local/.OCular/OCular.app/Contents/MacOS/LAgentUser
+             Generation: 4
+      Parent Identifier: TEC Guangzhou Solutions Limited
+  
+   #52:
+                   UUID: 3E5D46A5-B425-4C03-AC3A-7E4543848CBA
+                   Name: OCular
+         Developer Name: TEC Guangzhou Solutions Limited
+        Team Identifier: UR4L299Z38
+                   Type: legacy agent (0x10008)
+                  Flags: [ legacy ] (0x1)
+            Disposition: [enabled, disallowed, visible, notified] (0x9)
+             Identifier: 8.com.teclink.agentuser.peruser
+                    URL: file:///Library/LaunchAgents/com.teclink.LAgentUser.peruser.plist
+        Executable Path: /usr/local/.OCular/OCular.app/Contents/MacOS/LAgentUser
+             Generation: 4
+      Parent Identifier: TEC Guangzhou Solutions Limited
+  
+   #53:
+                   UUID: AC35DB1B-3ADA-43DC-92C7-8EDC96CD40F3
+                   Name: TinyCal
+         Developer Name: (null)
+        Team Identifier: TCKG8FBVG6
+                   Type: app (0x2)
+                  Flags: [ sandboxed ] (0x40)
+            Disposition: [disabled, allowed, visible, not notified] (0x2)
+             Identifier: 2.app.cyan.tinycalx
+                    URL: file:///Applications/TinyCal.app/
+             Generation: 0
+
+========== 6. Running processes (PID / PPID / user / start) ==========
+--- pgrep ---
+  38931 /usr/local/.OCular/OCular.app/Contents/MacOS/LMonitor
+  38975 /usr/local/.OCular/OCular.app/Contents/MacOS/LAgent
+  38977 /usr/local/.OCular/OCular.app/Contents/MacOS/LSDConfig
+  38979 /usr/local/.OCular/OCular.app/Contents/MacOS/LMonitor2
+  38984 /usr/local/.OCular/OCular.app/Contents/MacOS/LSGTransmit
+  38986 /usr/local/.OCular/OCular.app/Contents/MacOS/LNacConfig
+  38988 /usr/local/.OCular/OCular.app/Contents/MacOS/OCular
+  39853 /usr/local/.OCular/OCular.app/Contents/MacOS/LVnctransfer
+  95097 /usr/local/.OCular/OCular.app/Contents/MacOS/LWatchDog
+
+========== 7. Network: config, DNS and sockets to server ==========
+--- /etc/.OCular/ServerAddr.ini ---
+  ServerIP=3118000a,77943075
+  ServerName=ipgcore.iflytek.com,
+--- decoded IPs (hex is little-endian) ---
+  3118000a -> 10.0.24.49
+  77943075 -> 117.48.148.119
+--- DNS ipgcore.iflytek.com ---
+  name: ipgcore.iflytek.com
+  ip_address: 10.0.24.49
+  
+--- sockets to server IPs (netstat -anv -p tcp) ---
+  pid=38975 local=10.5.7.25.56955 remote=10.0.24.49.8237 state=ESTABLISHED rxbytes=8749048 txbytes=95728
+--- lsof (needs root, may be empty) ---
+
+========== 8. Agent logs under /etc/.OCular (mtime / size) ==========
+  2026-12-15 09:44:30  960 bytes  /etc/.OCular/Agent.xml
+  2026-12-15 09:13:38  59 bytes  /etc/.OCular/ServerAddr.ini
+  2026-12-15 10:27:28  130 bytes  /etc/.OCular/LastConnectBack.xml
+  2026-12-15 10:28:07  1216 bytes  /etc/.OCular/SDCfg_run.xml
+  2026-12-15 10:23:27  19648 bytes  /etc/.OCular/data/AppLog.log
+  2026-12-15 10:03:13  1824 bytes  /etc/.OCular/data/BasicLog.log
+  2026-12-15 09:13:46  48 bytes  /etc/.OCular/data/PolicyLog.log
+
+========== 9. System extensions and kernel extensions ==========
+  0 extension(s)
+--- loaded kexts matching LSDEfs/tec ---
+     54    3 0xfffffe0007974cb0 0x1df0     0x1df0     com.apple.iokit.IOSCSIArchitectureModelFamily (500.120.2) C8B95712-F034-31D3-86C7-7BDBD922A9A6 <6 5 4 3 1>
+--- Finder extension (pluginkit) ---
+
+========== 10. TCC privacy grants (needs sudo; skipped if no non-interactive sudo) ==========
+  skipped (no passwordless sudo). Run manually with sudo if needed:
+  sudo sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' "select service,client,auth_value from access where client like '%teclink%' or client like '%tec%';"
+
+========== End of report ==========
+
+[i] Report saved to: /Users/alexr00t/Downloads/tec-monitor/reports/tec-report-20261215-102756.txt
